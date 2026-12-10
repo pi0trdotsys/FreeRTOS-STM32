@@ -39,4 +39,4 @@ Stable / low activity.
 
 ## License
 
-No license file yet. (The bundled FreeRTOS kernel sources carry their own `LICENSE` under `Middlewares/Third_Party/FreeRTOS/Source/`.)
+My own code is released under the [MIT License](LICENSE). Third-party code in `Drivers/` and `Middlewares/` (CMSIS, the STM32 HAL driver, the FreeRTOS kernel) keeps its own licenses, each shipped next to the sources, and the STM32CubeMX-generated files keep their STMicroelectronics headers. The Discovery kit user manual PDF is (c) STMicroelectronics and is not covered by the MIT License.
