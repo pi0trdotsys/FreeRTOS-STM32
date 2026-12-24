@@ -6,20 +6,24 @@ Progress log and STM32CubeIDE projects from learning FreeRTOS on the STM32F411 D
 
 ## Features
 
-- Two STM32CubeIDE projects: `proj1/` and `proj_2/` (target MCU STM32F411VETx, FreeRTOS through the CMSIS-RTOS V2 wrapper)
+- Two STM32CubeIDE projects (target MCU STM32F411VETx, FreeRTOS through the CMSIS-RTOS V2 wrapper):
+  - `proj1/`: three LED tasks with two priority levels, one of them started by the blue button through an event flag, and the task states printed to the ITM console
+  - `proj_2/`: the start of a producer and consumer exercise. Both tasks only print a message so far
 - Each project ships its CubeMX configuration (`.ioc`), linker scripts and a copy of the FreeRTOS kernel sources
 - Includes the STMicroelectronics Discovery kit user manual (`um1842-discovery-kit-with-stm32f411ve-mcu-stmicroelectronics.pdf`)
 
 ## Progress log
 
 ### 10.03
-Task priorities, software "un-starving" of the LED (`osThreadSetPriority`) ✅
+Task priorities, software "un-starving" of the LED: every task calls `osDelay` after its work, so the low-priority task gets the CPU too ✅
 
 ### 17.03
 Configuring the ITM Data Console and the Data Trace Timeline Graph, an on-demand task (using flags) ✅
 
 ### 01.04
-Tasks & Queues, producer + consumer, a simple counter, EventFlag, ADC, hysteresis ❯❯❯❯ Loading...⏳
+Tasks & Queues, producer + consumer ❯❯❯❯ Loading...⏳
+
+In the code so far: both tasks and a queue (`adcQueue01`) that nothing uses yet. Still to do: passing values through the queue, a simple counter, EventFlag, ADC, hysteresis.
 
 ## Tech stack
 
