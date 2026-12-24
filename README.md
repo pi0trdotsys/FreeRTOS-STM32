@@ -1,46 +1,87 @@
+<div align="center">
+
 # FreeRTOS STM32
 
-**FreeRTOS on STM32F411 Discovery (STM32CubeIDE) · FreeRTOS na STM32F411 Discovery (STM32CubeIDE)**
+**First steps with FreeRTOS on the STM32F411 Discovery board: tasks, priorities, event flags and live tracing.**
 
-Progress log and STM32CubeIDE projects from learning FreeRTOS on the STM32F411 Discovery board.
+🇬🇧 English · [🇵🇱 Polski](README.pl.md)
+
+[![CI](https://github.com/pi0trdotsys/FreeRTOS-STM32/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/FreeRTOS-STM32/actions/workflows/ci.yml)
+![STM32F411 Discovery](https://img.shields.io/badge/STM32-F411%20Discovery-03234B?logo=stmicroelectronics&logoColor=white)
+[![License](https://img.shields.io/github/license/pi0trdotsys/FreeRTOS-STM32)](LICENSE)
+
+[Report a problem](https://github.com/pi0trdotsys/FreeRTOS-STM32/issues)
+
+</div>
+
+Two small STM32CubeIDE projects and a progress log from learning FreeRTOS. They answer the questions that come up at the very beginning: why a low-priority task never runs, how to start a task with a button, and how to watch what the tasks are doing without stopping the program. Each project is complete, so you can open it, flash it and change it.
 
 ## Features
 
-- Two STM32CubeIDE projects (target MCU STM32F411VETx, FreeRTOS through the CMSIS-RTOS V2 wrapper):
-  - `proj1/`: three LED tasks with two priority levels, one of them started by the blue button through an event flag, and the task states printed to the ITM console
-  - `proj_2/`: the start of a producer and consumer exercise. Both tasks only print a message so far
-- Each project ships its CubeMX configuration (`.ioc`), linker scripts and a copy of the FreeRTOS kernel sources
-- Includes the STMicroelectronics Discovery kit user manual (`um1842-discovery-kit-with-stm32f411ve-mcu-stmicroelectronics.pdf`)
-
-## Progress log
-
-### 10.03
-Task priorities, software "un-starving" of the LED: every task calls `osDelay` after its work, so the low-priority task gets the CPU too ✅
-
-### 17.03
-Configuring the ITM Data Console and the Data Trace Timeline Graph, an on-demand task (using flags) ✅
-
-### 01.04
-Tasks & Queues, producer + consumer ❯❯❯❯ Loading...⏳
-
-In the code so far: both tasks and a queue (`adcQueue01`) that nothing uses yet. Still to do: passing values through the queue, a simple counter, EventFlag, ADC, hysteresis.
-
-## Tech stack
-
-- STM32F411 Discovery board (STM32F411VETx)
-- STM32CubeIDE / STM32CubeMX, STM32 HAL
-- FreeRTOS with CMSIS-RTOS V2 (`cmsis_os2`)
+- **Tasks with different priorities (`proj1/`):** three tasks share one LED, and you can see on it who has the processor.
+- **A task started by a button:** the blue button sets an event flag, and the waiting task wakes up and blinks quickly.
+- **Live view of the tasks:** their states are printed to the ITM console in STM32CubeIDE while the program runs.
+- **Producer and consumer (`proj_2/`):** the start of the next exercise, with two tasks and a queue that is not used yet.
+- **Everything included:** CubeMX configuration (`.ioc`), linker scripts, debug settings and FreeRTOS sources, plus the board manual as a [PDF](um1842-discovery-kit-with-stm32f411ve-mcu-stmicroelectronics.pdf).
 
 ## Getting started
 
-1. Install STM32CubeIDE.
-2. Import `proj1` or `proj_2` via File > Import > Existing Projects into Workspace.
-3. Build the project and flash/debug it on the STM32F411 Discovery board (`proj1/proj1 Debug.launch` and `proj_2/proj_2 Debug.launch` are included).
+You need an STM32F411 Discovery board, a USB cable and [STM32CubeIDE](https://www.st.com/en/development-tools/stm32cubeide.html).
+
+1. Download the code:
+
+   ```bash
+   git clone https://github.com/pi0trdotsys/FreeRTOS-STM32.git
+   ```
+
+2. In STM32CubeIDE, choose File > Import > Existing Projects into Workspace and select `proj1` or `proj_2`.
+3. Build the project and start debugging. The settings are ready in `proj1/proj1 Debug.launch` and `proj_2/proj_2 Debug.launch`.
+4. To see the messages, open the SWV ITM Data Console view, turn on port 0 and start the trace. The trace needs the right core clock, already set in the debug settings: 16 MHz in `proj1` and 84 MHz in `proj_2`.
+
+## How it works
+
+### proj1: three tasks, one LED
+
+All three tasks control the green LED on pin PA9 (LD7, by the micro USB port). The blue button is on pin PA0.
+
+| Task | Priority | What it does |
+|---|---|---|
+| `MyTask01` | normal | waits for the button, then changes the LED 10 times, every 50 ms |
+| `myTask02` | normal | changes the LED 5 times, every 300 ms |
+| `myTask03` | low | keeps the LED off for 1.25 s |
+
+Preemption is turned off in this project (`configUSE_PREEMPTION` is 0), so a task gives up the processor only when it waits. That is why each task calls `osDelay()` after its work: without it, the low-priority task would never get its turn. `HAL_Delay()` does not have this effect, because it keeps the processor busy.
+
+Every task also prints the states of all three with `osThreadGetState()`. The variable `task01State` is set up for the Data Trace Timeline Graph, which draws its changes over time.
+
+### proj_2: producer and consumer
+
+`ProducerTask` (low priority) and `ConsumerTask` (normal priority) each print a message once a second. The queue `adcQueue01` for 16 values already exists, but nothing uses it yet.
+
+## Progress log
+
+| Day | Topic | State |
+|---|---|---|
+| 10.03 | Task priorities, "un-starving" the LED in software: every task calls `osDelay` after its work, so the low-priority task gets the processor too | ✅ |
+| 17.03 | Setting up the ITM Data Console and the Data Trace Timeline Graph, a task on demand (using flags) | ✅ |
+| 01.04 | Tasks and queues, producer + consumer | ❯❯❯❯ Loading...⏳ |
+
+Still to do: passing values through the queue, a simple counter, EventFlag, ADC, hysteresis.
+
+## Tech stack
+
+- STM32F411 Discovery board (STM32F411VET6)
+- C, STM32 HAL, FreeRTOS with the CMSIS-RTOS V2 wrapper (`cmsis_os2`)
+- STM32CubeIDE and STM32CubeMX
+
+## Development
+
+The code of the tasks is in `proj1/Core/Src/main.c` and `proj_2/Core/Src/main.c`, and the button interrupt in `proj1/Core/Src/stm32f4xx_it.c`. On every pull request, GitHub Actions compiles both projects with `arm-none-eabi-gcc`.
 
 ## Project status
 
-Stable / low activity.
+Learning project, with low activity. `proj1` is finished, and `proj_2` stopped at the start of the exercise with the queue.
 
 ## License
 
-My own code is released under the [MIT License](LICENSE). Third-party code in `Drivers/` and `Middlewares/` (CMSIS, the STM32 HAL driver, the FreeRTOS kernel) keeps its own licenses, each shipped next to the sources, and the STM32CubeMX-generated files keep their STMicroelectronics headers. The Discovery kit user manual PDF is (c) STMicroelectronics and is not covered by the MIT License.
+My own code is released under the [MIT License](LICENSE). Third-party code in `Drivers/` and `Middlewares/` (CMSIS, the STM32 HAL driver, the FreeRTOS kernel) keeps its own licenses, each shipped next to the sources, and the files generated by STM32CubeMX keep their STMicroelectronics headers. The Discovery kit user manual (PDF) is © STMicroelectronics and is not covered by the MIT License.
